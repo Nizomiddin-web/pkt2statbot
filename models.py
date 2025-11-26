@@ -12,10 +12,10 @@ class Channel(Base):
     __tablename__ = "channels"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    channel_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False)
+    channel_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False, index=True)
     channel_username: Mapped[str | None] = mapped_column(String(255), nullable=True)
     channel_title: Mapped[str] = mapped_column(String(255), nullable=False)
-    added_by: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    added_by: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
     added_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
@@ -30,9 +30,9 @@ class Post(Base):
     __tablename__ = "posts"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    message_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    channel_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("channels.channel_id"), nullable=False)
-    post_date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    message_id: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
+    channel_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("channels.channel_id"), nullable=False, index=True)
+    post_date: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
     has_discussion: Mapped[bool] = mapped_column(Boolean, default=False)
     discussion_count: Mapped[int] = mapped_column(default=0)
     text_preview: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -49,7 +49,7 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False)
+    user_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False, index=True)
     username: Mapped[str | None] = mapped_column(String(255), nullable=True)
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)

@@ -14,7 +14,6 @@ def make_naive(dt: datetime | None) -> datetime:
     if dt is None:
         return datetime.utcnow()
     if dt.tzinfo is not None:
-        # Convert to UTC and remove timezone info
         return dt.astimezone(timezone.utc).replace(tzinfo=None)
     return dt
 
@@ -40,11 +39,10 @@ async def handle_channel_post(message: Message, bot: Bot):
         elif message.caption:
             text_preview = message.caption
 
-        # Check for discussion (reply to message)
+        # Check for discussion
         has_discussion = False
         discussion_count = 0
 
-        # Get message info for discussion check
         if message.reply_to_message:
             has_discussion = True
 
@@ -70,8 +68,6 @@ async def handle_channel_post(message: Message, bot: Bot):
 @channel_router.edited_channel_post()
 async def handle_edited_channel_post(message: Message):
     """Handle edited posts in tracked channels"""
-    # We don't need to do anything special for edited posts
-    # The original post is already tracked
     pass
 
 
@@ -85,10 +81,8 @@ async def handle_discussion_message(message: Message):
     if not message.reply_to_message:
         return
 
-    # Check if this is a reply to a channel post
     reply = message.reply_to_message
 
-    # Get the original channel message
     if reply.forward_from_chat and reply.forward_from_chat.type == "channel":
         channel_id = reply.forward_from_chat.id
         original_message_id = reply.forward_from_message_id
@@ -100,23 +94,18 @@ async def handle_discussion_message(message: Message):
             channel_repo = ChannelRepository(session)
             post_repo = PostRepository(session)
 
-            # Check if channel is tracked
             channel = await channel_repo.get_channel(channel_id)
             if not channel:
                 return
 
-            # Get current post
             post = await post_repo.get_post(original_message_id, channel_id)
             if post:
-                # Increment discussion count
                 await post_repo.update_discussion(
                     original_message_id,
                     channel_id,
                     post.discussion_count + 1
                 )
             else:
-                # Create post if it doesn't exist
-                # Convert datetime to naive UTC
                 post_date = make_naive(reply.forward_date)
 
                 await post_repo.add_post(
