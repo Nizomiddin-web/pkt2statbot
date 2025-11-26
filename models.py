@@ -1,0 +1,59 @@
+from datetime import datetime
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, String, Text, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Channel(Base):
+    """Telegram channel model"""
+    __tablename__ = "channels"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    channel_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False)
+    channel_username: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    channel_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    added_by: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    added_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    posts: Mapped[list["Post"]] = relationship("Post", back_populates="channel", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<Channel {self.channel_title} ({self.channel_id})>"
+
+
+class Post(Base):
+    """Channel post model"""
+    __tablename__ = "posts"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    message_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    channel_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("channels.channel_id"), nullable=False)
+    post_date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    has_discussion: Mapped[bool] = mapped_column(Boolean, default=False)
+    discussion_count: Mapped[int] = mapped_column(default=0)
+    text_preview: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
+
+    channel: Mapped["Channel"] = relationship("Channel", back_populates="posts")
+
+    def __repr__(self):
+        return f"<Post {self.message_id} in {self.channel_id}>"
+
+
+class User(Base):
+    """Bot user model"""
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False)
+    username: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    full_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
+    joined_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
+
+    def __repr__(self):
+        return f"<User {self.full_name} ({self.user_id})>"

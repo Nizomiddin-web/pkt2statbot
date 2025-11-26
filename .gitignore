@@ -1,0 +1,52 @@
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables
+*.env
+.env.*
+.env
+
+# Logs
+*.log
+logs/
+
+# Byte-compiled / optimized / DLL files
+*.pyc
+*.pyo
+*.pyd
+*.so
+
+# PyInstaller
+*.spec
+dist/
+build/
+
+# Dependency folders
+pip-wheel-metadata/
+*.egg-info/
+.eggs/
+
+# VSCode settings
+.vscode/
+
+# JetBrains IDEs (PyCharm)
+.idea/
+
+# MacOS files
+.DS_Store
+
+# SQLite DB files (agar commit qilmoqchi bo‘lmasangiz)
+*.sqlite3
+*.db
+
+# Token yoki maxfiy fayllar
+config.json
+secret
